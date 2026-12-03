@@ -1,0 +1,23 @@
+{
+  "name": "08-laboratory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "app": "tsx src/app.ts",
+    "knn": "tsx src/vectorial-searches/knn.ts",
+    "hnsw": "tsx src/vectorial-searches/hnsw.ts",
+    "mmr": "tsx src/vectorial-searches/mmr.ts"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.1",
+    "@langchain/openai": "^1.8.6",
+    "@langchain/qdrant": "^1.0.3",
+    "@qdrant/js-client-rest": "^1.20.0",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
