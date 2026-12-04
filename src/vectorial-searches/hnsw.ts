@@ -1,8 +1,8 @@
 import { COLLECTION } from "../config/config.js";
 import { QUERIES } from "../data/data.js";
-import { embedDocuments, embeddings } from "../embeddings/embeddings.js";
+import { embedTexts } from "../embeddings/embeddings.js";
 import { mean, timed } from "../metrics/metrics.js";
-import { client, createVectorStore } from "../vector-store/vector-store.js";
+import { client, createVectorStore, getStoredVectors } from "../vector-store/vector-store.js";
 import { knnSearch } from "./knn.js";
 
 // Búsqueda aproximada (ANN) con HNSW; hnswEf controla cuántos candidatos explora.
@@ -26,8 +26,9 @@ const HNSW_EF_VALUES = [4, 16, 64, 128];
 
 // Solo ejecuta el experimento si corriste ESTE archivo (no si otro lo importa)
 if (import.meta.filename === process.argv[1]) {
-  const queryVectors = await embeddings.embedDocuments(QUERIES); // fuera de la medición de latencia
-  const documentVectors = await embedDocuments(); // se generan una sola vez
+  const queryVectors = await embedTexts(QUERIES); // fuera de la medición de latencia
+  // Los vectores de los titulares ya están en Qdrant (los subió `npm run app`): los leemos de ahí
+  const documentVectors = await getStoredVectors();
 
   console.log(
     `| m | ef_construct | hnsw_ef | Latencia media (ms) | Recall@5 | Latencia KNN (ms) |`,

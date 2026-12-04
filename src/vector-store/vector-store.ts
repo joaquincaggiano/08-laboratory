@@ -59,6 +59,34 @@ export async function createVectorStore(
   return vectorStore;
 }
 
+// Lee de Qdrant los vectores que ya están guardados (así no se vuelven a pedir al modelo).
+// Los devuelve en el mismo orden que `documents`.
+export async function getStoredVectors() {
+  const vectorByText = new Map<string, number[]>();
+  let offset: string | number | Record<string, unknown> | null | undefined;
+
+  do {
+    const page = await client.scroll(COLLECTION, {
+      limit: 256,
+      offset,
+      with_payload: true,
+      with_vector: true,
+    });
+    for (const p of page.points) {
+      vectorByText.set(p.payload?.content as string, p.vector as number[]);
+    }
+    offset = page.next_page_offset;
+  } while (offset != null);
+
+  return documents.map((d) => {
+    const vector = vectorByText.get(d.pageContent);
+    if (!vector) {
+      throw new Error("Faltan vectores en Qdrant: ejecuta primero `npm run app`");
+    }
+    return vector;
+  });
+}
+
 // Espera a que Qdrant termine de construir el índice HNSW
 async function waitForIndex(timeoutMs = 60_000) {
   const start = Date.now();

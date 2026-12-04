@@ -1,6 +1,6 @@
 import { COLLECTION } from "../config/config.js";
 import { QUERIES } from "../data/data.js";
-import { embeddings } from "../embeddings/embeddings.js";
+import { embedTexts } from "../embeddings/embeddings.js";
 import { avgPairwiseSimilarity, mean, timed } from "../metrics/metrics.js";
 import { client } from "../vector-store/vector-store.js";
 
@@ -18,7 +18,7 @@ export async function knnSearch(vector: number[], limit = 5) {
 
 // Solo ejecuta el experimento si corriste ESTE archivo (no si otro lo importa)
 if (import.meta.filename === process.argv[1]) {
-  const queryVectors = await embeddings.embedDocuments(QUERIES); // fuera de la medición de latencia
+  const queryVectors = await embedTexts(QUERIES); // fuera de la medición de latencia
 
   await knnSearch(queryVectors[0]); // calentamiento
 
