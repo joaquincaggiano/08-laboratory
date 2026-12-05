@@ -65,7 +65,7 @@ Esto genera `documentos.json` con 1.000 titulares y sus categorías. No se inclu
 Ejecuta los scripts en este orden:
 
 ```bash
-npm run app     # 1. genera los embeddings y carga los titulares en Qdrant
+npm run app     # 1. genera los embeddings y carga los titulares en Qdrant (tarda unos minutos)
 npm run knn     # 2. búsqueda exacta: latencia y diversidad
 npm run mmr     # 3. sin MMR vs MMR con diversity 0, 0.5 y 1
 npm run hnsw    # 4. configuraciones de HNSW: latencia y Recall@5
@@ -73,6 +73,8 @@ npm run hnsw    # 4. configuraciones de HNSW: latencia y Recall@5
 
 Cada script imprime en consola los resultados y una tabla en Markdown.
 
+> `npm run app` tiene que ejecutarse primero y una sola vez: los demás scripts usan la colección que deja cargada. `npm run hnsw` lee de Qdrant los vectores de los titulares, así que no vuelve a llamar al modelo para ellos.
+>
 > `npm run hnsw` recrea la colección varias veces y la deja con la última configuración (`m=32`). Si después quieres volver a ejecutar `knn` o `mmr` con la configuración estándar, ejecuta `npm run app` otra vez.
 
 ## Estructura
@@ -90,6 +92,9 @@ src/
     hnsw.ts                    # búsqueda aproximada (HNSW)
     mmr.ts                     # búsqueda con MMR
 descargar.py                   # descarga el dataset
+results.md                     # tablas comparativas y resultados
+analisis.md                    # respuestas a las preguntas del enunciado
+imgs/                          # capturas de la terminal (knn, hnsw y mmr)
 ```
 
 ## Métricas
@@ -105,4 +110,10 @@ descargar.py                   # descarga el dataset
 - LangChain no expone `exact` ni `hnsw_ef`, así que `knn.ts` y `hnsw.ts` consultan Qdrant con su cliente directamente.
 - En `mmr.ts` se usa `maxMarginalRelevanceSearch` de LangChain. El vector store de Qdrant envía `lambda` como `diversity` y `fetchK` como `candidates_limit` al MMR nativo de Qdrant.
 - En `mmr.ts` la latencia incluye generar el embedding de la consulta, porque LangChain lo hace dentro de la búsqueda. Afecta igual a todas las variantes.
-- Los embeddings de los titulares se generan una sola vez por script y se reutilizan (por ejemplo, entre las configuraciones de `hnsw.ts`).
+- Los embeddings de los titulares se generan una sola vez, en `npm run app`. No hay caché en disco: `hnsw.ts` reutiliza los vectores que ya están en Qdrant.
+- El servidor de embeddings tiene límite de peticiones. Por eso `embeddings.ts` envía lotes de 10 textos con una pausa entre ellos, y reintenta con espera exponencial y jitter si recibe un error 429.
+
+## Resultados
+
+- [`results.md`](results.md): tablas con la latencia media, el Recall@5 de HNSW y la diversidad con y sin MMR.
+- [`analisis.md`](analisis.md): respuestas a las preguntas del enunciado.
