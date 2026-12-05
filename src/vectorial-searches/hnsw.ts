@@ -2,7 +2,11 @@ import { COLLECTION } from "../config/config.js";
 import { QUERIES } from "../data/data.js";
 import { embedTexts } from "../embeddings/embeddings.js";
 import { mean, timed } from "../metrics/metrics.js";
-import { client, createVectorStore, getStoredVectors } from "../vector-store/vector-store.js";
+import {
+  client,
+  createVectorStore,
+  getStoredVectors,
+} from "../vector-store/vector-store.js";
 import { knnSearch } from "./knn.js";
 
 // Búsqueda aproximada (ANN) con HNSW; hnswEf controla cuántos candidatos explora.

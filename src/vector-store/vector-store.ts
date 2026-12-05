@@ -81,7 +81,9 @@ export async function getStoredVectors() {
   return documents.map((d) => {
     const vector = vectorByText.get(d.pageContent);
     if (!vector) {
-      throw new Error("Faltan vectores en Qdrant: ejecuta primero `npm run app`");
+      throw new Error(
+        "Faltan vectores en Qdrant: ejecuta primero `npm run app`",
+      );
     }
     return vector;
   });
