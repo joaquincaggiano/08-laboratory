@@ -18,7 +18,10 @@ async function withRetries<T>(fn: () => Promise<T>): Promise<T> {
       return await fn();
     } catch (error) {
       if (attempt >= MAX_ATTEMPTS) throw error;
-      const ceiling = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** (attempt - 1));
+      const ceiling = Math.min(
+        MAX_DELAY_MS,
+        BASE_DELAY_MS * 2 ** (attempt - 1),
+      );
       const wait = Math.random() * ceiling;
       console.log(
         `  Rate limit, reintento ${attempt}/${MAX_ATTEMPTS - 1} en ${(wait / 1000).toFixed(1)}s`,
@@ -49,9 +52,13 @@ export const embeddings = new RetryingEmbeddings({
 export async function embedTexts(texts: string[]) {
   const vectors: number[][] = [];
   for (let i = 0; i < texts.length; i += BATCH_SIZE) {
-    vectors.push(...(await embeddings.embedDocuments(texts.slice(i, i + BATCH_SIZE))));
+    vectors.push(
+      ...(await embeddings.embedDocuments(texts.slice(i, i + BATCH_SIZE))),
+    );
     if (texts.length > BATCH_SIZE) {
-      console.log(`  Embeddings: ${Math.min(i + BATCH_SIZE, texts.length)}/${texts.length}`);
+      console.log(
+        `  Embeddings: ${Math.min(i + BATCH_SIZE, texts.length)}/${texts.length}`,
+      );
     }
     await sleep(PAUSE_MS);
   }
